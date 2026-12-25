@@ -15,7 +15,10 @@ canvas{width:min(96vw,calc((100dvh - 150px)*1.7857));border:3px solid var(--line
 #pad button{font:inherit;font-size:14px;color:var(--fg);background:var(--btn);border:3px solid var(--line);padding:16px 20px;touch-action:none;user-select:none;-webkit-user-select:none}
 #hint{font-size:9px;line-height:1.6;text-align:center;padding:0 8px}
 #mu{font-family:inherit;font-size:9px;color:var(--fg);background:var(--btn);border:2px solid var(--line);padding:8px 10px}
-@media (hover:none){#pad{display:flex}#hint{display:none}}
+@media (hover:none),(any-pointer:coarse){#pad{display:flex}#hint{display:none}}
+body.touch #pad{display:flex}body.touch #hint{display:none}
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#pad button{-webkit-touch-callout:none}
 #intro{position:fixed;inset:0;background:var(--bg);z-index:5;overflow:auto;-webkit-overflow-scrolling:touch}
 #p1{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;gap:12px;padding:8px;box-sizing:border-box;cursor:pointer}
 #p1 img{max-width:100%;max-height:calc(100dvh - 80px);object-fit:contain;border:3px solid var(--line)}
@@ -259,8 +262,10 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>k[e.code]=0);
 cv.addEventListener('pointerdown',start);
 document.querySelectorAll('#pad button').forEach(b=>{const n=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();tt[n]=1;start()});
- ['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>tt[n]=0))});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}tt[n]=1;start()});
+ ['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(v=>b.addEventListener(v,()=>tt[n]=0));
+ b.addEventListener('contextmenu',e=>e.preventDefault())});
+if(navigator.maxTouchPoints>0||'ontouchstart' in window)document.body.classList.add('touch');
 let last=0,acc=0;
 function loop(t){acc+=Math.min(t-last,100);last=t;while(acc>=16.67){upd();acc-=16.67}
  cam=Math.max(0,Math.min(p.x-170,COLS*T-W));draw();requestAnimationFrame(loop)}
